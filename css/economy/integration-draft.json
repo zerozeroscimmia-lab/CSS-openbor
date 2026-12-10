@@ -1,0 +1,41 @@
+{
+  "changes": [
+    [
+      "void addscore(int playerindex, int add)\n{",
+      "#include \"../css/economy/css_money_storage.inc\"\n\nvoid addscore(int playerindex, int add)\n{"
+    ],
+    [
+      "    playerindex &= 3;\n\n    s = player[playerindex].score;",
+      "    playerindex &= 3;\n\n    css_money_load();\n    if(add > 0) { if(!cheats || forcecheatsoff) css_wallet_reset_cheats(&css_money_wallet); css_wallet_earn(&css_money_wallet,playerindex,add); }\n    s = player[playerindex].score;"
+    ],
+    [
+      "static void css_advanced_menu(void)\n{",
+      "#include \"../css/economy/css_money_menu.inc\"\n\nstatic void css_advanced_menu(void)\n{"
+    ],
+    [
+      "else _menutextm(sel == 8, -2, 0, \"Weapon Selector...\");",
+      "else { _menutextm(sel == 8, -2, 0, \"Weapon Selector...\"); _menutextm(sel == 9, -1, 0, \"Money Cheats...\"); }"
+    ],
+    [
+      "sel = (sel + 8) % 9;",
+      "sel = (sel + 9) % 10;"
+    ],
+    [
+      "sel = (sel + 1) % 9;",
+      "sel = (sel + 1) % 10;"
+    ],
+    [
+      "case 8: if(level && _pause) css_weapon_menu(); break;",
+      "case 8: if(level && _pause) css_weapon_menu(); break;\n                case 9: css_money_menu(); break;"
+    ],
+    [
+      "case 7: css_timecheat",
+      "case 7: css_wallet_reset_cheats(&css_money_wallet); css_timecheat"
+    ]
+  ],
+  "notes": [
+    "Apply after advanced cheat patch; save hook requires forward declaration and separate review.",
+    "Wallet identity uses native PAK save name; verify collision behavior.",
+    "No shop adapter yet."
+  ]
+}
