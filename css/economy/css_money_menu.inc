@@ -2,11 +2,12 @@
  * Session-only wallet. No score hook, persistence or native shop adapter yet.
  */
 #include "css_wallet.h"
-static css_wallet css_money_wallet = {{0,0,0,0},1,0};
+
 static void css_money_menu(void)
 {
     int sel=0, p=0, quit=0;
     unsigned amount=10000;
+    css_money_load();
     bothnewkeys=0;
     while(!quit && cheats && !forcecheatsoff)
     {
@@ -54,5 +55,6 @@ static void css_money_menu(void)
             }
         }
     }
+    css_money_save();
     bothnewkeys=0;
 }
