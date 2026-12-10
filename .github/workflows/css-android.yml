@@ -1,7 +1,5 @@
-name: CSS Android Stability Fix
+name: CSS Android Advanced Cheat Edition
 on:
-  push:
-    branches: [css-stability-023]
   workflow_dispatch:
 permissions:
   contents: read
@@ -74,7 +72,7 @@ jobs:
               else''' + '\n' + anchor, 1)
           p.write_text(s)
           p = Path('engine/android/AndroidManifest.xml')
-          s = p.read_text().replace('android:versionCode="1"', 'android:versionCode="8"').replace('android:versionName="1.4.4"', 'android:versionName="0.2.3"')
+          s = p.read_text().replace('android:versionCode="1"', 'android:versionCode="9"').replace('android:versionName="1.4.4"', 'android:versionName="0.3.0"')
           assert 'android:targetSdkVersion="19"' in s
           assert 'android.permission.WRITE_EXTERNAL_STORAGE' in s
           p.write_text(s)
@@ -97,6 +95,19 @@ jobs:
           change('           else if(selector==HEALTH_CHEAT) healthcheat = !healthcheat;', '           else if(selector==HEALTH_CHEAT) healthcheat = !healthcheat;\n           else if(selector==CSS_ENERGY_CHEAT && cheats && !forcecheatsoff) css_energycheat = !css_energycheat;')
           anchor = '                update_scroller();'
           change(anchor, '                if (cheats && !forcecheatsoff && css_energycheat && level)\n                {\n                    for (i = 0; i < MAX_PLAYERS; ++i)\n                    {\n                        if (player[i].ent && player[i].ent->modeldata.mp > 0)\n                            player[i].ent->energy_status.mp_current = player[i].ent->modeldata.mp;\n                    }\n                }\n' + anchor)
+          p.write_text(s)
+          PY
+      - name: Apply advanced cheat candidate
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('engine/openbor.c')
+          s = p.read_text()
+          j = json.loads(Path('css/advanced-cheats-draft.json').read_text())
+          for a,b in j['changes'] + j['menu_changes']:
+              assert s.count(a) == 1, a
+              s = s.replace(a,b,1)
           p.write_text(s)
           PY
       - name: Compile native engine
@@ -132,13 +143,13 @@ jobs:
           mkdir -p dist
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" sign --v1-signing-enabled true --v2-signing-enabled true --ks "$KEY" --ks-type PKCS12 --ks-key-alias css-openbor --ks-pass env:CSS_KEYSTORE_PASSWORD --key-pass env:CSS_KEYSTORE_PASSWORD --out dist/CSS-OpenBOR-0.2.3.apk "$RUNNER_TEMP/aligned.apk"
-          "$BT/zipalign" -c -p 4 dist/CSS-OpenBOR-0.2.3.apk
-          "$BT/apksigner" verify --verbose --print-certs dist/CSS-OpenBOR-0.2.3.apk
-          "$BT/apksigner" verify --min-sdk-version 33 --max-sdk-version 33 --verbose dist/CSS-OpenBOR-0.2.3.apk
+          "$BT/apksigner" sign --v1-signing-enabled true --v2-signing-enabled true --ks "$KEY" --ks-type PKCS12 --ks-key-alias css-openbor --ks-pass env:CSS_KEYSTORE_PASSWORD --key-pass env:CSS_KEYSTORE_PASSWORD --out dist/CSS-OpenBOR-0.3.0.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/zipalign" -c -p 4 dist/CSS-OpenBOR-0.3.0.apk
+          "$BT/apksigner" verify --verbose --print-certs dist/CSS-OpenBOR-0.3.0.apk
+          "$BT/apksigner" verify --min-sdk-version 33 --max-sdk-version 33 --verbose dist/CSS-OpenBOR-0.3.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: CSS-OpenBOR-0.2.3-STABILITY-FIX
-          path: dist/CSS-OpenBOR-0.2.3.apk
+          name: CSS-OpenBOR-0.3.0-ADVANCED-CHEAT-EDITION
+          path: dist/CSS-OpenBOR-0.3.0.apk
           retention-days: 1
           if-no-files-found: error
