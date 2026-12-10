@@ -30,7 +30,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-19" "build-tools;25.0.3" "platform-tools"
           ln -s "$ANDROID_HOME/platform-tools" "$RUNNER_TEMP/legacy-sdk/platform-tools"
           ln -s "$ANDROID_HOME/platforms" "$RUNNER_TEMP/legacy-sdk/platforms"
-          ln -s "$ANDROID_HOME/build-tools" "$RUNNER_TEMP/legacy-sdk/build-tools"
+          mkdir -p "$RUNNER_TEMP/legacy-sdk/build-tools"
+          ln -s "$ANDROID_HOME/build-tools/25.0.3" "$RUNNER_TEMP/legacy-sdk/build-tools/25.0.3"
+          test -x "$RUNNER_TEMP/legacy-sdk/build-tools/25.0.3/dx"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
