@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
       - name: Install legacy Android tools
         run: |
           sudo apt-get update
@@ -30,6 +30,10 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-19" "build-tools;25.0.3"
           ln -s "$ANDROID_HOME/platforms" "$RUNNER_TEMP/legacy-sdk/platforms"
           ln -s "$ANDROID_HOME/build-tools" "$RUNNER_TEMP/legacy-sdk/build-tools"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
       - name: Compile native engine
         working-directory: engine/android
         run: |
