@@ -1,7 +1,7 @@
 name: CSS Android Money Fix
 on:
   push:
-    branches: [css-money-fix-build-not-enabled]
+    branches: [css-money-fix-041]
   workflow_dispatch:
 permissions:
   contents: read
