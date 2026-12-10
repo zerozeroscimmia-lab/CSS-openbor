@@ -6,7 +6,7 @@
     ],
     [
       "    playerindex &= 3;\n\n    s = player[playerindex].score;",
-      "    playerindex &= 3;\n\n    css_money_load();\n    if(add > 0) { if(!cheats || forcecheatsoff) css_wallet_reset_cheats(&css_money_wallet); css_wallet_earn(&css_money_wallet,playerindex,add); }\n    s = player[playerindex].score;"
+      "    playerindex &= 3;\n\n    css_money_load();\n    if(add > 0 && !css_money_blocked) { if(!cheats || forcecheatsoff) css_wallet_reset_cheats(&css_money_wallet); css_wallet_earn(&css_money_wallet,playerindex,add); }\n    s = player[playerindex].score;"
     ],
     [
       "static void css_advanced_menu(void)\n{",
@@ -42,8 +42,9 @@
     ]
   ],
   "notes": [
-    "Apply after advanced cheat patch; verify anchors and timer units before build.",
-    "Wallet identity uses native PAK save name; verify collision behavior.",
-    "No shop adapter yet."
+    "Apply after energy and advanced patches. Wallet earns from original positive addscore argument before score multiplier; verify ordering.",
+    "PAK path hash separates distinct paths, not different contents at the same path.",
+    "Synchronous dirty-only save every five seconds; device latency untested.",
+    "Native shops unsupported until a verified adapter exists."
   ]
 }
