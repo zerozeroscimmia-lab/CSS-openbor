@@ -42,15 +42,15 @@ static void css_money_menu(void)
             switch(sel)
             {
                 case 0: p=(p+(left?3:1))%4; break;
-                case 1: css_wallet_set_infinite(&css_money_wallet,!css_money_wallet.infinite); break;
+                case 1: if(!css_money_blocked) css_wallet_set_infinite(&css_money_wallet,!css_money_wallet.infinite); break;
                 case 2: {
                     unsigned m=css_money_wallet.multiplier;
-                    css_wallet_set_multiplier(&css_money_wallet,left?(m==1?10:m==10?5:m==5?2:1):(m==1?2:m==2?5:m==5?10:1));
+                    if(!css_money_blocked) css_wallet_set_multiplier(&css_money_wallet,left?(m==1?10:m==10?5:m==5?2:1):(m==1?2:m==2?5:m==5?10:1));
                     break;
                 }
                 case 3: amount=left?(amount==1000?1000000:amount/10):(amount==1000000?1000:amount*10); break;
-                case 4: if(action) css_wallet_add(&css_money_wallet,p,amount); break;
-                case 5: if(action) css_wallet_set(&css_money_wallet,p,amount); break;
+                case 4: if(action && !css_money_blocked) css_wallet_add(&css_money_wallet,p,amount); break;
+                case 5: if(action && !css_money_blocked) css_wallet_set(&css_money_wallet,p,amount); break;
                 case 6: if(action) css_wallet_reset_cheats(&css_money_wallet); break;
                 case 7: if(action) quit=1; break;
             }
