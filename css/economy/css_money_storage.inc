@@ -3,6 +3,8 @@
 #include <unistd.h>
 static css_wallet css_money_wallet = {{0,0,0,0},1,0};
 static int css_money_loaded, css_money_blocked;
+static uint32_t css_money_saved[4];
+static unsigned css_money_last_attempt;
 static char css_money_path[MAX_BUFFER_LEN];
 static void css_money_load(void)
 {
@@ -22,7 +24,7 @@ static void css_money_load(void)
     if(fscanf(f,"CSSW1 %lu %lu %lu %lu",&v[0],&v[1],&v[2],&v[3])!=4) css_money_blocked=1;
     else {
         for(i=0;i<4;i++) if(v[i]>CSS_WALLET_MAX) css_money_blocked=1;
-        if(!css_money_blocked) for(i=0;i<4;i++) css_wallet_set(&css_money_wallet,i,v[i]);
+        if(!css_money_blocked) for(i=0;i<4;i++) { css_wallet_set(&css_money_wallet,i,v[i]); css_money_saved[i]=(uint32_t)v[i]; }
     }
     fclose(f);
     if(css_money_blocked) printf("CSS wallet: invalid save; preserving original\n");
@@ -32,7 +34,7 @@ static void css_money_save(void)
     char tmp[MAX_BUFFER_LEN];
     FILE *f;
     int n,ok;
-    if(!css_money_loaded || css_money_blocked) return;
+    if(!css_money_loaded || css_money_blocked || !memcmp(css_money_saved,css_money_wallet.balance,sizeof(css_money_saved))) return;
     n=snprintf(tmp,sizeof(tmp),"%s.tmp",css_money_path);
     if(n<0 || (size_t)n>=sizeof(tmp)) return;
     f=fopen(tmp,"wb");
@@ -41,4 +43,16 @@ static void css_money_save(void)
     if(fflush(f)!=0 || fsync(fileno(f))!=0) ok=0;
     if(fclose(f)!=0) ok=0;
     if(!ok || rename(tmp,css_money_path)!=0) { remove(tmp); printf("CSS wallet: save failed\n"); }
+    else memcpy(css_money_saved,css_money_wallet.balance,sizeof(css_money_saved));
+}
+
+static void css_money_autosave(void)
+{
+    unsigned now;
+    if(!css_money_loaded || css_money_blocked) return;
+    if(!memcmp(css_money_saved,css_money_wallet.balance,sizeof(css_money_saved))) return;
+    now=timer_gettick();
+    if((unsigned)(now-css_money_last_attempt)<5000u) return;
+    css_money_last_attempt=now;
+    css_money_save();
 }
