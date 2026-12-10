@@ -13,7 +13,7 @@ static void css_money_menu(void)
     {
         int page=sel/4;
         _menutextm(2,-5,0,"CSS Money Cheats");
-        _menutextm(0,-4,0,"P%d | CSS $%u | %d/2",p+1,(unsigned)css_wallet_get(&css_money_wallet,p),page+1);
+        _menutextm(0,-4,0,"P%d | CSS $%d | %d/2",p+1,(int)css_wallet_get(&css_money_wallet,p),page+1);
         if(!page)
         {
             _menutextm(sel==0,-2,0,"Player: P%d",p+1);
@@ -42,7 +42,12 @@ static void css_money_menu(void)
             switch(sel)
             {
                 case 0: p=(p+(left?3:1))%4; break;
-                case 1: if(!css_money_blocked) css_wallet_set_infinite(&css_money_wallet,!css_money_wallet.infinite); break;
+                case 1:
+                    if(!css_money_blocked) {
+                        css_wallet_set_infinite(&css_money_wallet,!css_money_wallet.infinite);
+                        printf("CSS wallet: P%d infinite=%u effective=%u real=%u\n",p+1,css_money_wallet.infinite,(unsigned)css_wallet_get(&css_money_wallet,p),(unsigned)css_money_wallet.balance[p]);
+                    } else printf("CSS wallet: infinite toggle blocked by storage\n");
+                    break;
                 case 2: {
                     unsigned m=css_money_wallet.multiplier;
                     if(!css_money_blocked) css_wallet_set_multiplier(&css_money_wallet,left?(m==1?10:m==10?5:m==5?2:1):(m==1?2:m==2?5:m==5?10:1));
