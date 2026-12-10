@@ -131,7 +131,7 @@ static void setup_touch_default()
 {
     float w = nativeWidth;
     float h = nativeHeight;
-    float hh = w * 480 / 800;
+    float hh = fminf(w * 480 / 800, h);
     float ra = 0.15f, rb = ra / 1.75f;
     float cx1 = (ra + rb + rb / 5.0f) * hh, cy1 = h - cx1;
     float cy2 = cy1;
@@ -188,7 +188,7 @@ static void setup_touch_default()
 Code to use touch.txt to displace buttons and set up skin.
 */
 
-static int setup_touch_txt()
+static int setup_touch_txt(int load_skin)
 {
     int pos, i, sdid, t;
     static char filename[MAX_FILENAME_LEN];
@@ -200,7 +200,7 @@ static int setup_touch_txt()
     char argbuf[MAX_ARG_LEN + 1] = "";
     float w = nativeWidth;
     float h = nativeHeight;
-    float hh = w * 480 / 800;
+    float hh = fminf(w * 480 / 800, h);
     SDL_Surface *ts;
     char *pngb;
     size_t pngs;
@@ -257,7 +257,7 @@ static int setup_touch_txt()
 								//					for backwards compatibility.
                 else if((stricmp(command, "texture") == 0) || (stricmp(command, "skin") == 0))
                 {
-                    if(buffer_pakfile(GET_ARG(1), &pngb, &pngs))
+                    if(load_skin && buffer_pakfile(GET_ARG(1), &pngb, &pngs))
                     {
                         ts = pngToSurface(pngb);
                         if(!ts || !(buttons = SDL_CreateTextureFromSurface(renderer, ts)))
@@ -322,14 +322,21 @@ static int setup_touch_txt()
     return 1;
 }
 
-static void setup_touch()
+static void setup_touch(int load_skin)
 {
     int i;
     setup_touch_default();
-    setup_touch_txt();
+    setup_touch_txt(load_skin);
+    br[SDID_START] = br[SDID_ESC] = fminf(nativeWidth, nativeHeight) * 0.065f;
+    bx[SDID_START] = br[SDID_START] * 1.3f;
+    bx[SDID_ESC] = nativeWidth - br[SDID_ESC] * 1.3f;
+    by[SDID_START] = by[SDID_ESC] = br[SDID_START] * 1.3f;
 
     for(i = 0; i < MAXTOUCHB; i++)
     {
+        br[i] = fmaxf(0, fminf(br[i], fminf(nativeWidth, nativeHeight) / 2.0f));
+        bx[i] = fmaxf(br[i], fminf(bx[i], nativeWidth - br[i]));
+        by[i] = fmaxf(br[i], fminf(by[i], nativeHeight - br[i]));
         btndes[i].x = bx[i] - br[i];
         btndes[i].y = by[i] - br[i];
         btndes[i].h = btndes[i].w = 2 * br[i];
@@ -432,7 +439,8 @@ int video_set_mode(s_videomodes videomodes)
         return 0;
     }
 
-    setup_touch();
+    SDL_GetWindowSize(window, &nativeWidth, &nativeHeight);
+    setup_touch(1);
 
     if(!buttons)
     {
@@ -458,9 +466,15 @@ void video_fullscreen_flip()
 
 void blit()
 {
-    int i, h;
-    int hide_touch;
-    extern int hide_t;
+    int i, w, h;
+    SDL_GetWindowSize(window, &w, &h);
+    if(w > 0 && h > 0 && (w != nativeWidth || h != nativeHeight))
+    {
+        nativeWidth = w;
+        nativeHeight = h;
+        setup_touch(0);
+    }
+    SDL_RenderSetLogicalSize(renderer, nativeWidth, nativeHeight);
 
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
     SDL_RenderClear(renderer);
@@ -479,10 +493,11 @@ void blit()
     {
         //SDL_RenderSetLogicalSize(renderer, textureWidth, textureHeight);
         float aspectRatio = (float)textureWidth / (float)textureHeight;
-        float newWidth = nativeHeight * aspectRatio;
+        float newWidth = fminf(nativeWidth, nativeHeight * aspectRatio);
+        float newHeight = newWidth / aspectRatio;
 
         //SDL_Log("aspect: from %d/%d con %f, orig: %d/%d -> %d",textureWidth,textureHeight,aspectRatio,nativeWidth,nativeHeight,(int)newWidth);
-        SDL_Rect d_rect = {(int)(nativeWidth/2.0f - newWidth/2.0f), 0, (int)newWidth, nativeHeight};
+        SDL_Rect d_rect = {(int)((nativeWidth-newWidth)/2.0f), (int)((nativeHeight-newHeight)/2.0f), (int)newWidth, (int)newHeight};
         SDL_RenderCopy(renderer, texture, NULL, &d_rect);
     }
 
@@ -497,19 +512,13 @@ void blit()
     SDL_RenderFillRect(renderer, NULL);
 
     //SDL_RenderSetLogicalSize(renderer, 0, 0);
-    hide_touch = (timer_gettick() > hide_t);
-    for(i = 0, h = 0; i < MAXTOUCHB; i++)
+    for(i = 0; i < MAXTOUCHB; i++)
     {
-        h += touchstates[i];
-        if(!hide_touch && (i != SDID_SCREENSHOT || touchstates[i]))
+        if(i != SDID_SCREENSHOT || touchstates[i])
         {
-            SDL_SetTextureAlphaMod(buttons, touchstates[i] ? 128 : 64);
+            SDL_SetTextureAlphaMod(buttons, touchstates[i] ? 255 : 192);
             SDL_RenderCopy(renderer, buttons, &btnsrc[i], &btndes[i]);
         }
-    }
-    if(h)
-    {
-        hide_t = timer_gettick() + 5000;
     }
     SDL_RenderPresent(renderer);
 }
