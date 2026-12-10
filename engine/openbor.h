@@ -2344,6 +2344,7 @@ typedef struct entity
     u32	lastmove;
     u32 lastdir;
     u32 timestamp;
+    u64 css_generation_id; // Internal runtime identity; zero means inactive.
     u32 releasetime;
     u32 toss_time; // Used by gravity code
     u32 nextmove;
