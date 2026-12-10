@@ -1,7 +1,5 @@
 name: CSS Android baseline
 on:
-  push:
-    branches: [css-build-6391]
   workflow_dispatch:
 permissions:
   contents: read
@@ -74,7 +72,7 @@ jobs:
               else''' + '\n' + anchor, 1)
           p.write_text(s)
           p = Path('engine/android/AndroidManifest.xml')
-          s = p.read_text().replace('android:versionCode="1"', 'android:versionCode="2"').replace('android:versionName="1.4.4"', 'android:versionName="0.1.1"')
+          s = p.read_text().replace('android:versionCode="1"', 'android:versionCode="3"').replace('android:versionName="1.4.4"', 'android:versionName="0.1.2"')
           assert 'android:targetSdkVersion="19"' in s
           assert 'android.permission.WRITE_EXTERNAL_STORAGE' in s
           p.write_text(s)
@@ -89,8 +87,24 @@ jobs:
         run: |
           sed -i 's/package="org.openbor.engine"/package="org.css.openbor.engine"/' AndroidManifest.xml
           ant debug
+      - name: Sign APK with permanent CSS key
+        env:
+          CSS_KEYSTORE_B64: ${{ secrets.CSS_KEYSTORE_B64 }}
+          CSS_KEYSTORE_PASSWORD: ${{ secrets.CSS_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$CSS_KEYSTORE_B64" && test -n "$CSS_KEYSTORE_PASSWORD" || { echo "Permanent signing secrets are missing"; exit 1; }
+          umask 077
+          KEY="$RUNNER_TEMP/css-signing.p12"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s' "$CSS_KEYSTORE_B64" | base64 -d > "$KEY"
+          APK=$(find engine/android/bin -name '*-debug.apk' -print -quit)
+          test -n "$APK"
+          mkdir -p dist
+          "$LEGACY_SDK/build-tools/25.0.3/apksigner" sign --ks "$KEY" --ks-type PKCS12 --ks-key-alias css-openbor --ks-pass env:CSS_KEYSTORE_PASSWORD --key-pass env:CSS_KEYSTORE_PASSWORD --out dist/CSS-OpenBOR-0.1.2.apk "$APK"
+          "$LEGACY_SDK/build-tools/25.0.3/apksigner" verify --verbose --print-certs dist/CSS-OpenBOR-0.1.2.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: CSS-OpenBOR-0.1.1-STORAGE-FIX
-          path: engine/android/bin/*-debug.apk
+          name: CSS-OpenBOR-0.1.2-SIGNED
+          path: dist/CSS-OpenBOR-0.1.2.apk
           if-no-files-found: error
