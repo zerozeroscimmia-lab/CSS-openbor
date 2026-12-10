@@ -1,0 +1,44 @@
+#include "css_wallet.h"
+#include <errno.h>
+#include <unistd.h>
+static css_wallet css_money_wallet = {{0,0,0,0},1,0};
+static int css_money_loaded, css_money_blocked;
+static char css_money_path[MAX_BUFFER_LEN];
+static void css_money_load(void)
+{
+    char base[MAX_BUFFER_LEN]={0}, name[MAX_BUFFER_LEN]={0};
+    FILE *f;
+    unsigned long v[4];
+    int i,n;
+    if(css_money_loaded) return;
+    css_money_loaded=1;
+    css_wallet_init(&css_money_wallet);
+    getBasePath(base,"Saves",0);
+    getPakName(name,0);
+    n=snprintf(css_money_path,sizeof(css_money_path),"%s%s.csswallet",base,name);
+    if(!name[0] || n<0 || (size_t)n>=sizeof(css_money_path)) { css_money_blocked=1; return; }
+    f=fopen(css_money_path,"rb");
+    if(!f) { if(errno!=ENOENT) css_money_blocked=1; return; }
+    if(fscanf(f,"CSSW1 %lu %lu %lu %lu",&v[0],&v[1],&v[2],&v[3])!=4) css_money_blocked=1;
+    else {
+        for(i=0;i<4;i++) if(v[i]>CSS_WALLET_MAX) css_money_blocked=1;
+        if(!css_money_blocked) for(i=0;i<4;i++) css_wallet_set(&css_money_wallet,i,v[i]);
+    }
+    fclose(f);
+    if(css_money_blocked) printf("CSS wallet: invalid save; preserving original\n");
+}
+static void css_money_save(void)
+{
+    char tmp[MAX_BUFFER_LEN];
+    FILE *f;
+    int n,ok;
+    if(!css_money_loaded || css_money_blocked) return;
+    n=snprintf(tmp,sizeof(tmp),"%s.tmp",css_money_path);
+    if(n<0 || (size_t)n>=sizeof(tmp)) return;
+    f=fopen(tmp,"wb");
+    if(!f) { printf("CSS wallet: cannot open temporary save\n"); return; }
+    ok=fprintf(f,"CSSW1 %u %u %u %u\n",(unsigned)css_money_wallet.balance[0],(unsigned)css_money_wallet.balance[1],(unsigned)css_money_wallet.balance[2],(unsigned)css_money_wallet.balance[3])>0;
+    if(fflush(f)!=0 || fsync(fileno(f))!=0) ok=0;
+    if(fclose(f)!=0) ok=0;
+    if(!ok || rename(tmp,css_money_path)!=0) { remove(tmp); printf("CSS wallet: save failed\n"); }
+}
