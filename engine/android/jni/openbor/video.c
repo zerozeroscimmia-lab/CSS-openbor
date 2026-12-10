@@ -322,6 +322,9 @@ static int setup_touch_txt(int load_skin)
     return 1;
 }
 
+int css_touch_size = 100;
+int css_touch_alpha = 75;
+
 static void setup_touch(int load_skin)
 {
     int i;
@@ -334,6 +337,7 @@ static void setup_touch(int load_skin)
 
     for(i = 0; i < MAXTOUCHB; i++)
     {
+        br[i] *= css_touch_size / 100.0f;
         br[i] = fmaxf(0, fminf(br[i], fminf(nativeWidth, nativeHeight) / 2.0f));
         bx[i] = fmaxf(br[i], fminf(bx[i], nativeWidth - br[i]));
         by[i] = fmaxf(br[i], fminf(by[i], nativeHeight - br[i]));
@@ -341,6 +345,10 @@ static void setup_touch(int load_skin)
         btndes[i].y = by[i] - br[i];
         btndes[i].h = btndes[i].w = 2 * br[i];
     }
+}
+void css_touch_refresh(void)
+{
+    if(renderer) setup_touch(0);
 }
 //End of touch control UI code
 
@@ -516,7 +524,7 @@ void blit()
     {
         if(i != SDID_SCREENSHOT || touchstates[i])
         {
-            SDL_SetTextureAlphaMod(buttons, touchstates[i] ? 255 : 192);
+            SDL_SetTextureAlphaMod(buttons, touchstates[i] ? 255 : (css_touch_alpha * 255 / 100));
             SDL_RenderCopy(renderer, buttons, &btnsrc[i], &btndes[i]);
         }
     }
