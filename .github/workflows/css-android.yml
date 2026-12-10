@@ -1,5 +1,7 @@
 name: CSS Android baseline
 on:
+  push:
+    branches: [css-build-6391]
   workflow_dispatch:
 permissions:
   contents: read
