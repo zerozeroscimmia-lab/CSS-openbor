@@ -31,10 +31,18 @@
     [
       "case 7: css_timecheat",
       "case 7: css_wallet_reset_cheats(&css_money_wallet); css_timecheat"
+    ],
+    [
+      "void update(int ingame, int usevwait)\n{",
+      "void update(int ingame, int usevwait)\n{\n    css_money_autosave();"
+    ],
+    [
+      "void borShutdown(int status, char *msg, ...)\n{",
+      "void borShutdown(int status, char *msg, ...)\n{\n    if(status == 0) css_money_save();"
     ]
   ],
   "notes": [
-    "Apply after advanced cheat patch; save hook requires forward declaration and separate review.",
+    "Apply after advanced cheat patch; verify anchors and timer units before build.",
     "Wallet identity uses native PAK save name; verify collision behavior.",
     "No shop adapter yet."
   ]
