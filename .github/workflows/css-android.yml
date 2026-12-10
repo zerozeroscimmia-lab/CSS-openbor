@@ -1,7 +1,7 @@
-name: CSS Android Fold Fix
+name: CSS Android Stability Fix
 on:
   push:
-    branches: [css-install-022]
+    branches: [css-stability-023]
   workflow_dispatch:
 permissions:
   contents: read
@@ -74,7 +74,7 @@ jobs:
               else''' + '\n' + anchor, 1)
           p.write_text(s)
           p = Path('engine/android/AndroidManifest.xml')
-          s = p.read_text().replace('android:versionCode="1"', 'android:versionCode="7"').replace('android:versionName="1.4.4"', 'android:versionName="0.2.2"')
+          s = p.read_text().replace('android:versionCode="1"', 'android:versionCode="8"').replace('android:versionName="1.4.4"', 'android:versionName="0.2.3"')
           assert 'android:targetSdkVersion="19"' in s
           assert 'android.permission.WRITE_EXTERNAL_STORAGE' in s
           p.write_text(s)
@@ -132,13 +132,13 @@ jobs:
           mkdir -p dist
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" sign --v1-signing-enabled true --v2-signing-enabled true --ks "$KEY" --ks-type PKCS12 --ks-key-alias css-openbor --ks-pass env:CSS_KEYSTORE_PASSWORD --key-pass env:CSS_KEYSTORE_PASSWORD --out dist/CSS-OpenBOR-0.2.2.apk "$RUNNER_TEMP/aligned.apk"
-          "$BT/zipalign" -c -p 4 dist/CSS-OpenBOR-0.2.2.apk
-          "$BT/apksigner" verify --verbose --print-certs dist/CSS-OpenBOR-0.2.2.apk
-          "$BT/apksigner" verify --min-sdk-version 33 --max-sdk-version 33 --verbose dist/CSS-OpenBOR-0.2.2.apk
+          "$BT/apksigner" sign --v1-signing-enabled true --v2-signing-enabled true --ks "$KEY" --ks-type PKCS12 --ks-key-alias css-openbor --ks-pass env:CSS_KEYSTORE_PASSWORD --key-pass env:CSS_KEYSTORE_PASSWORD --out dist/CSS-OpenBOR-0.2.3.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/zipalign" -c -p 4 dist/CSS-OpenBOR-0.2.3.apk
+          "$BT/apksigner" verify --verbose --print-certs dist/CSS-OpenBOR-0.2.3.apk
+          "$BT/apksigner" verify --min-sdk-version 33 --max-sdk-version 33 --verbose dist/CSS-OpenBOR-0.2.3.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: CSS-OpenBOR-0.2.2-INSTALLATION-FIX
-          path: dist/CSS-OpenBOR-0.2.2.apk
+          name: CSS-OpenBOR-0.2.3-STABILITY-FIX
+          path: dist/CSS-OpenBOR-0.2.3.apk
           retention-days: 1
           if-no-files-found: error
