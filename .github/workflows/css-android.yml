@@ -125,6 +125,18 @@ jobs:
               s = s.replace(a,b,1)
           p.write_text(s)
           PY
+      - name: Apply weapon candidate
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('engine/openbor.c')
+          s = p.read_text()
+          for a,b in json.loads(Path('css/weapon/integration-draft.json').read_text())['changes']:
+              assert s.count(a) == 1, 'Weapon patch anchor mismatch'
+              s = s.replace(a,b,1)
+          p.write_text(s)
+          PY
       - name: Compile native engine
         working-directory: engine/android
         run: |
