@@ -37,6 +37,48 @@ jobs:
         with:
           distribution: temurin
           java-version: '8'
+      - name: Configure CSS storage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('engine/android/src/org/libsdl/app/SDLActivity.java')
+          s = p.read_text()
+          anchor = '            String version = null;'
+          assert anchor in s
+          s = s.replace(anchor, '''            if (appCtx.getPackageName().equals("org.css.openbor.engine")) {
+                          File root = new File(Environment.getExternalStorageDirectory(), "CSS-OpenBOR");
+                          for (String folder : new String[]{"Paks", "Saves", "Logs", "ScreenShots"}) {
+                              File dir = new File(root, folder);
+                              if (!dir.isDirectory() && !dir.mkdirs()) {
+                                  Toast.makeText(appCtx, "Storage access denied: " + dir, Toast.LENGTH_LONG).show();
+                                  return;
+                              }
+                          }
+                          Toast.makeText(appCtx, "Games: " + new File(root, "Paks"), Toast.LENGTH_LONG).show();
+                          return;
+                      }
+          ''' + anchor, 1)
+          p.write_text(s)
+          p = Path('engine/sdl/sdlport.c')
+          s = p.read_text()
+          anchor = '    if(strstr(SDL_AndroidGetExternalStoragePath(), "org.openbor.engine"))'
+          assert anchor in s
+          s = s.replace(anchor, '''    if(strstr(SDL_AndroidGetExternalStoragePath(), "org.css.openbor.engine"))
+              {
+                  strcpy(rootDir, "/sdcard/CSS-OpenBOR/");
+                  strcpy(paksDir, "/sdcard/CSS-OpenBOR/Paks");
+                  strcpy(savesDir, "/sdcard/CSS-OpenBOR/Saves");
+                  strcpy(logsDir, "/sdcard/CSS-OpenBOR/Logs");
+                  strcpy(screenShotsDir, "/sdcard/CSS-OpenBOR/ScreenShots");
+              }
+              else''' + '\n' + anchor, 1)
+          p.write_text(s)
+          p = Path('engine/android/AndroidManifest.xml')
+          s = p.read_text().replace('android:versionCode="1"', 'android:versionCode="2"').replace('android:versionName="1.4.4"', 'android:versionName="0.1.1"')
+          assert 'android:targetSdkVersion="19"' in s
+          assert 'android.permission.WRITE_EXTERNAL_STORAGE' in s
+          p.write_text(s)
+          PY
       - name: Compile native engine
         working-directory: engine/android
         run: |
@@ -49,6 +91,6 @@ jobs:
           ant debug
       - uses: actions/upload-artifact@v4
         with:
-          name: CSS-OpenBOR-0.1.0-baseline
+          name: CSS-OpenBOR-0.1.1-STORAGE-FIX
           path: engine/android/bin/*-debug.apk
           if-no-files-found: error
