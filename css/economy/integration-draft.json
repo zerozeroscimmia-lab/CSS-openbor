@@ -6,7 +6,7 @@
     ],
     [
       "    playerindex &= 3;\n\n    s = player[playerindex].score;",
-      "    playerindex &= 3;\n\n    css_money_load();\n    if(add > 0 && !css_money_blocked) { if(!cheats || forcecheatsoff) css_wallet_reset_cheats(&css_money_wallet); css_wallet_earn(&css_money_wallet,playerindex,add); }\n    s = player[playerindex].score;"
+      "    playerindex &= 3;\n\n    css_money_load();\n    if(add > 0 && !css_money_blocked) { if(cheats && !forcecheatsoff) css_wallet_earn(&css_money_wallet,playerindex,add); else css_wallet_add(&css_money_wallet,playerindex,add); }\n    s = player[playerindex].score;"
     ],
     [
       "static void css_advanced_menu(void)\n{",
