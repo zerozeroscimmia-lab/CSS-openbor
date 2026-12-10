@@ -37028,7 +37028,9 @@ void menu_options_input()
     int selector = 1; // 0
     int x_pos = -6;
     #if ANDROID
-    int OPTIONS_NUM = 6;
+    extern int css_touch_size, css_touch_alpha;
+    extern void css_touch_refresh(void);
+    int OPTIONS_NUM = 8;
     #else
     int OPTIONS_NUM = 5;
     #endif
@@ -37086,7 +37088,9 @@ void menu_options_input()
         {
             _menutext((selector == 5), x_pos, 4, Tr("Touchpad Vibration Disabled"));
         }
-        _menutextm((selector == 6), 6, 0, Tr("Back"));
+        _menutext((selector == 6), x_pos, 5, "Touch Size: %i%%", css_touch_size);
+        _menutext((selector == 7), x_pos, 6, "Touch Opacity: %i%%", css_touch_alpha);
+        _menutextm((selector == 8), 8, 0, Tr("Back"));
         #else
         _menutextm((selector == 5), 5, 0, Tr("Back"));
         #endif
@@ -37149,6 +37153,17 @@ void menu_options_input()
             #if ANDROID
             case 5:
                 savedata.is_touchpad_vibration_enabled ^= 1;
+                break;
+            case 6:
+                css_touch_size += (bothnewkeys & FLAG_MOVELEFT) ? -10 : 10;
+                if(css_touch_size > 150) css_touch_size = 70;
+                if(css_touch_size < 70) css_touch_size = 150;
+                css_touch_refresh();
+                break;
+            case 7:
+                css_touch_alpha += (bothnewkeys & FLAG_MOVELEFT) ? -5 : 5;
+                if(css_touch_alpha > 100) css_touch_alpha = 20;
+                if(css_touch_alpha < 20) css_touch_alpha = 100;
                 break;
             #endif
             default:
