@@ -16985,6 +16985,9 @@ void free_ents()
     ent_list_size = ent_max = ent_count = ent_stack_size = 0;
 }
 
+/* Process-local identity counter; never reset on level changes. */
+static u64 css_generation_counter = 0;
+
 entity *alloc_ent()
 {
     entity *ent = malloc(sizeof(*ent));
@@ -18240,6 +18243,9 @@ entity *spawn(float x, float z, float a, int direction, char *name, int index, s
             e->drawmethod.flag = 0;
 
             // add to list and count current entities
+            /* Zero is reserved; refuse to reuse an identity after overflow. */
+            if(css_generation_counter != (u64)-1)
+                e->css_generation_id = ++css_generation_counter;
             e->exists = 1;
             ent_count++;
 
@@ -18343,6 +18349,7 @@ void kill_entity(entity *victim)
     victim->weapent = NULL;
     victim->energy_status.health_current = 0;
     victim->exists = 0;
+    victim->css_generation_id = 0;
     ent_count--;
 
     //UT: caution, script function killentity calls this
@@ -18470,6 +18477,7 @@ void kill_all()
             clear_all_scripts(e->scripts, 1);
         }
         e->exists = 0; // well, no need to use kill function
+        e->css_generation_id = 0;
     }
     textbox = smartbomber = NULL;
     _time = 0;
