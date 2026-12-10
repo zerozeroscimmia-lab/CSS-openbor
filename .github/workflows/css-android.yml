@@ -1,5 +1,7 @@
 name: CSS Android Advanced Cheat Edition
 on:
+  push:
+    branches: [css-cheats-030-draft]
   workflow_dispatch:
 permissions:
   contents: read
