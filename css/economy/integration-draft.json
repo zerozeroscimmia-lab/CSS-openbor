@@ -39,11 +39,15 @@
     [
       "void borShutdown(int status, char *msg, ...)\n{",
       "void borShutdown(int status, char *msg, ...)\n{\n    if(status == 0) css_money_save();"
+    ],
+    [
+      "    loadsettings();\n    startup();",
+      "    loadsettings();\n    css_money_load();\n    startup();"
     ]
   ],
   "notes": [
-    "Apply after energy and advanced patches. Wallet earns from original positive addscore argument before score multiplier; verify ordering.",
-    "PAK path hash separates distinct paths, not different contents at the same path.",
+    "Apply after energy and advanced patches.",
+    "PAK identity hashes path and full contents once at startup; startup latency must be tested on Android.",
     "Synchronous dirty-only save every five seconds; device latency untested.",
     "Native shops unsupported until a verified adapter exists."
   ]
