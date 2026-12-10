@@ -448,6 +448,9 @@ int video_set_mode(s_videomodes videomodes)
     }
 
     SDL_GetWindowSize(window, &nativeWidth, &nativeHeight);
+    if(nativeWidth <= 0 || nativeHeight <= 0) return 0;
+    if(SDL_RenderSetLogicalSize(renderer, nativeWidth, nativeHeight) < 0)
+        printf("CSS logical size: %s\n", SDL_GetError());
     setup_touch(1);
 
     if(!buttons)
@@ -474,15 +477,18 @@ void video_fullscreen_flip()
 
 void blit()
 {
-    int i, w, h;
+    int i, w = 0, h = 0;
+    if(!window || !renderer || !texture || !texture_base || !buttons || textureWidth <= 0 || textureHeight <= 0) return;
     SDL_GetWindowSize(window, &w, &h);
+    if(w <= 0 || h <= 0) return;
     if(w > 0 && h > 0 && (w != nativeWidth || h != nativeHeight))
     {
         nativeWidth = w;
         nativeHeight = h;
         setup_touch(0);
+        if(SDL_RenderSetLogicalSize(renderer, nativeWidth, nativeHeight) < 0)
+            printf("CSS resize: %s\n", SDL_GetError());
     }
-    SDL_RenderSetLogicalSize(renderer, nativeWidth, nativeHeight);
 
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
     SDL_RenderClear(renderer);
@@ -534,7 +540,13 @@ void blit()
 int video_copy_screen(s_screen *src)
 {
     s_videosurface *surface = getVideoSurface(src);
-   	SDL_UpdateTexture(texture, NULL, surface->data, surface->pitch);
+   	if(!texture || !surface || !surface->data) return 0;
+    if(SDL_UpdateTexture(texture, NULL, surface->data, surface->pitch) < 0)
+    {
+        static int reported = 0;
+        if(!reported) { printf("CSS texture update: %s\n", SDL_GetError()); reported = 1; }
+        return 0;
+    }
     blit();
 
     SDL_Delay(1);
