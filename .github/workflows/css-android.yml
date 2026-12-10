@@ -38,7 +38,7 @@ jobs:
         working-directory: engine/android
         run: |
           printf 'sdk.dir=%s\n' "$LEGACY_SDK" > local.properties
-          "$LEGACY_NDK/ndk-build" NDK_TOOLCHAIN_VERSION=4.9 APP_PLATFORM=android-19 -j2
+          "$LEGACY_NDK/ndk-build" NDK_TOOLCHAIN_VERSION=4.9 APP_PLATFORM=android-19 APP_CONLYFLAGS=-std=gnu99 -j2
       - name: Package baseline APK
         working-directory: engine/android
         run: |
