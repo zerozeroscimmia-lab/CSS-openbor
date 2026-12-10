@@ -1,0 +1,30 @@
+{
+  "status": "uncompiled draft; menu integration pending",
+  "base": "css-stability-023",
+  "changes": [
+    [
+      "int                 healthcheat         = 0;",
+      "int                 healthcheat         = 0;\nstatic int css_timecheat = 0, css_ammocheat = 0, css_combocheat = 0, css_scoremult = 1;"
+    ],
+    [
+      "void subtract_shot()\n{",
+      "void subtract_shot()\n{\n    if(cheats && !forcecheatsoff && css_ammocheat && self && (self->modeldata.type & TYPE_PLAYER)) return;"
+    ],
+    [
+      "                            --timeleft;",
+      "                            if(!(cheats && !forcecheatsoff && css_timecheat && !all_p_alive && level->settime > 0)) --timeleft;"
+    ],
+    [
+      "    if(_time > self->rush.time)\n",
+      "    if(cheats && !forcecheatsoff && css_combocheat && self->rush.count.current > 0 && rush[1] > 0)\n        self->rush.time = _time + GAME_SPEED * rush[1];\n    if(_time > self->rush.time)\n"
+    ],
+    [
+      "    s += add;\n    if(s > 999999999)",
+      "    if(cheats && !forcecheatsoff && css_scoremult > 1 && add > 0)\n    {\n        long long scaled = (long long)add * css_scoremult;\n        add = scaled > 999999999 ? 999999999 : (int)scaled;\n    }\n    s += add;\n    if(s > 999999999)"
+    ],
+    [
+      "    while(s > next1up)",
+      "    while(lifescore > 0 && s > next1up)"
+    ]
+  ]
+}
