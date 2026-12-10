@@ -1,5 +1,5 @@
 /* Draft: include after engine menu helpers and before css_advanced_menu.
- * Session-only wallet. No score hook, persistence or native shop adapter yet.
+ * Wallet persistence hooks; native shop adapter not implemented.
  */
 #include "css_wallet.h"
 
@@ -28,6 +28,7 @@ static void css_money_menu(void)
             _menutextm(sel==6,0,0,"Reset Money Cheats");
             _menutextm(sel==7,1,0,"Back");
         }
+        _menutextm(0,2,0,css_money_blocked?"Save blocked":css_money_write_error?"Save failed":"CSS wallet only");
         _menutextm(0,3,0,"ESC: Back / A: Confirm");
         update(level!=NULL,0);
         if(!cheats || forcecheatsoff) break;
