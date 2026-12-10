@@ -1,7 +1,7 @@
 name: CSS Android Money Edition
 on:
   push:
-    branches: [css-economy-build-not-enabled]
+    branches: [css-economy-040-draft]
   workflow_dispatch:
 permissions:
   contents: read
