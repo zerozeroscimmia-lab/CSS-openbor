@@ -27,7 +27,8 @@ jobs:
           echo "LEGACY_SDK=$RUNNER_TEMP/legacy-sdk" >> "$GITHUB_ENV"
           echo "LEGACY_NDK=$RUNNER_TEMP/android-ndk-r16b" >> "$GITHUB_ENV"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-19" "build-tools;25.0.3"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-19" "build-tools;25.0.3" "platform-tools"
+          ln -s "$ANDROID_HOME/platform-tools" "$RUNNER_TEMP/legacy-sdk/platform-tools"
           ln -s "$ANDROID_HOME/platforms" "$RUNNER_TEMP/legacy-sdk/platforms"
           ln -s "$ANDROID_HOME/build-tools" "$RUNNER_TEMP/legacy-sdk/build-tools"
       - uses: actions/setup-java@v4
